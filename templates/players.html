@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-container" style="max-width: 1450px; margin: 20px auto; padding: 20px; font-family: 'Segoe UI', sans-serif;">
+    
+    {% set total_slots = 100 %} 
+    {% set current_regs = players|length %}
+    {% set remaining = total_slots - current_regs %}
+
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px;">
+        <div style="background: #003554; color: white; padding: 25px; border-radius: 15px; text-align: center;">
+            <p style="margin:0; font-size: 0.8rem; opacity: 0.8; text-transform: uppercase;">Total Players</p>
+            <p style="margin:5px 0 0; font-size: 2.2rem; font-weight: 800;">{{ current_regs }}</p>
+        </div>
+        <div style="background: #ffffff; border: 1px solid #ddd; padding: 25px; border-radius: 15px; text-align: center;">
+            <p style="margin:0; font-size: 0.8rem; color: #666; text-transform: uppercase;">Awaiting Approval</p>
+            <p style="margin:5px 0 0; font-size: 2.2rem; font-weight: 800; color: #f39c12;">
+                {{ players|selectattr('status', 'equalto', 'Awaiting Approval')|list|length }}
+            </p>
+        </div>
+        <div style="background: #eef6ff; border: 2px solid #00a6fb; padding: 25px; border-radius: 15px; text-align: center;">
+            <p style="margin:0; font-size: 0.8rem; color: #003554; text-transform: uppercase;">Remaining Slots</p>
+            <p style="margin:5px 0 0; font-size: 2.2rem; font-weight: 800; color: #00a6fb;">{{ remaining if remaining > 0 else 0 }}</p>
+        </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 15px 25px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+        <input type="text" id="adminSearch" onkeyup="searchPlayers()" placeholder="Search by name, ID, or team..." 
+               style="width: 450px; padding: 12px 20px; border-radius: 50px; border: 1px solid #e2e8f0; outline: none;">
+        <div style="display: flex; gap: 12px;">
+            <a href="{{ url_for('export_players') }}" style="background: #22c55e; color: white; padding: 12px 20px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; gap: 8px;">
+                <i class="fa fa-file-excel"></i> DOWNLOAD FULL EXCEL
+            </a>
+            <a href="{{ url_for('logout') }}" style="background: #ef4444; color: white; padding: 12px 20px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 0.85rem;">LOGOUT</a>
+        </div>
+    </div>
+
+    <div style="background: #fff; border-radius: 15px; box-shadow: 0 5px 30px rgba(0,0,0,0.05); overflow: hidden;">
+        <table id="vplTable" style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #003554; color: white; text-align: left;">
+                    <th style="padding: 18px;">VPL ID</th>
+                    <th>Full Name</th>
+                    <th>Current Team</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th style="text-align: center;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in players %}
+                <tr style="border-bottom: 1px solid #f1f5f9;">
+                    <td style="padding: 18px; font-weight: 800; color: #00a6fb;">{{ p.vpl_id }}</td>
+                    <td style="font-weight: 600;">{{ p.full_name }}</td>
+                    <td>{{ p.current_team }}</td>
+                    <td>{{ p.role }}</td>
+                    <td>
+                        <span style="padding: 5px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
+                            background: {% if p.status == 'Approved' %}#dcfce7; color: #15803d;{% else %}#fef9c3; color: #a16207;{% endif %}">
+                            {{ p.status }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        <div style="display: flex; justify-content: center; gap: 10px;">
+                            <button onclick="toggleRow('{{ p.id }}')" style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-weight: 700; color: #475569;">VIEW</button>
+                            <a href="{{ url_for('edit_player', id=p.id) }}" style="background: #003554; color: white; padding: 8px 15px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 0.75rem;">EDIT</a>
+                            
+                            <form action="{{ url_for('delete_player', id=p.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete {{ p.full_name }}? This action cannot be undone.');" style="display:inline;">
+                                <button type="submit" style="background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 8px 12px; border-radius: 8px; cursor: pointer;">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr id="profile-{{ p.id }}" style="display: none; background: #fafafa; border-bottom: 3px solid #00a6fb;">
+                    <td colspan="6" style="padding: 30px;">
+                        <div style="display: flex; gap: 40px; align-items: start;">
+                            <div style="display: flex; gap: 20px;">
+                                <div style="text-align: center;">
+                                    <label style="display:block; font-size: 0.6rem; font-weight: 900; color: #003554; margin-bottom: 5px; text-transform: uppercase;">Player Photo</label>
+                                    <img src="{{ url_for('static', filename='uploads/' + p.photo) }}" style="width: 150px; height: 200px; object-fit: cover; border-radius: 12px; border: 4px solid white; box-shadow: 0 10px 20px rgba(0,0,0,0.1);">
+                                </div>
+                                <div style="text-align: center;">
+                                    <label style="display:block; font-size: 0.6rem; font-weight: 900; color: #003554; margin-bottom: 5px; text-transform: uppercase;">Payment Proof</label>
+                                    {% if p.payment_screenshot %}
+                                        <a href="{{ url_for('static', filename='uploads/' + p.payment_screenshot) }}" target="_blank">
+                                            <img src="{{ url_for('static', filename='uploads/' + p.payment_screenshot) }}" style="width: 150px; height: 200px; object-fit: cover; border-radius: 12px; border: 4px solid white; box-shadow: 0 10px 20px rgba(0,0,0,0.1);">
+                                        </a>
+                                    {% else %}
+                                        <div style="width: 150px; height: 200px; background: #eee; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #aaa; font-size: 0.75rem;">No Receipt</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div style="flex: 1;">
+                                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; border-bottom: 1px solid #e2e8f0; padding-bottom: 20px;">
+                                    <div class="field"><label style="font-size: 0.65rem; color: #00a6fb; font-weight: 900;">Mobile</label><div style="font-weight: 700;">{{ p.phone }}</div></div>
+                                    <div class="field"><label style="font-size: 0.65rem; color: #00a6fb; font-weight: 900;">Age</label><div style="font-weight: 700;">{{ p.age }} Years</div></div>
+                                    <div class="field"><label style="font-size: 0.65rem; color: #00a6fb; font-weight: 900;">Cricket Level</label><div style="font-weight: 700;">{{ p.level }}</div></div>
+                                    <div class="field"><label style="font-size: 0.65rem; color: #00a6fb; font-weight: 900;">VPL ID</label><div style="font-weight: 700; color: #00a6fb;">{{ p.vpl_id }}</div></div>
+                                    <div class="field"><label style="font-size: 0.65rem; color: #00a6fb; font-weight: 900;">CH Name</label><div style="font-weight: 700;">{{ p.ch_name }}</div></div>
+                                    <div class="field"><label style="font-size: 0.65rem; color: #00a6fb; font-weight: 900;">CH Mobile</label><div style="font-weight: 700;">{{ p.ch_mobile }}</div></div>
+                                    <div class="field"><label style="font-size: 0.65rem; color: #00a6fb; font-weight: 900;">Team (Regular)</label><div style="font-weight: 700;">{{ p.current_team }}</div></div>
+                                    <div class="field"><label style="font-size: 0.65rem; color: #00a6fb; font-weight: 900;">Prev VPL Team</label><div style="font-weight: 700;">{{ p.prev_team if p.prev_team else 'First Season' }}</div></div>
+                                    <div class="field"><label style="font-size: 0.65rem; color: #00a6fb; font-weight: 900;">Role</label><div style="font-weight: 700;">{{ p.role }}</div></div>
+                                    <div class="field"><label style="font-size: 0.65rem; color: #00a6fb; font-weight: 900;">Style</label><div style="font-weight: 700;">{{ p.style if p.style else 'N/A' }}</div></div>
+                                    <div class="field"><label style="font-size: 0.65rem; color: #00a6fb; font-weight: 900;">Shirt Name</label><div style="font-weight: 700;">{{ p.shirt_name }}</div></div>
+                                    <div class="field"><label style="font-size: 0.65rem; color: #00a6fb; font-weight: 900;">Shirt No</label><div style="font-weight: 700;">#{{ p.shirt_number }}</div></div>
+                                    <div class="field"><label style="font-size: 0.65rem; color: #00a6fb; font-weight: 900;">Size</label><div style="font-weight: 700;">{{ p.shirt_size }}</div></div>
+                                    <div class="field"><label style="font-size: 0.65rem; color: #00a6fb; font-weight: 900;">Sleeves</label><div style="font-weight: 700;">{{ p.sleeves }}</div></div>
+                                    <div class="field" style="grid-column: span 2;"><label style="font-size: 0.65rem; color: #00a6fb; font-weight: 900;">Comments</label><div style="font-size: 0.85rem; color: #475569;">{{ p.comments if p.comments else 'None' }}</div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function toggleRow(id) {
+        let profileRow = document.getElementById('profile-' + id);
+        if (profileRow.style.display === "table-row") {
+            profileRow.style.display = "none";
+        } else {
+            document.querySelectorAll('[id^="profile-"]').forEach(row => row.style.display = 'none');
+            profileRow.style.display = "table-row";
+        }
+    }
+
+    function searchPlayers() {
+        let filter = document.getElementById("adminSearch").value.toUpperCase();
+        let mainRows = document.querySelectorAll("#vplTable tbody tr:not([id^='profile-'])");
+        mainRows.forEach(row => {
+            let text = row.innerText.toUpperCase();
+            if (text.indexOf(filter) > -1) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+                let nextRow = row.nextElementSibling;
+                if(nextRow && nextRow.id.startsWith("profile-")) nextRow.style.display = "none";
+            }
+        });
+    }
+</script>
+{% endblock %}

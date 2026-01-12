@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 800px; margin: 50px auto; padding: 0 20px; font-family: 'Segoe UI', sans-serif;">
+
+    {% if success %}
+    <div style="background: white; border-radius: 20px; box-shadow: 0 15px 50px rgba(0,0,0,0.1); overflow: hidden; text-align: center; animation: slideUp 0.6s ease-out;">
+        <div style="background: #27ae60; color: white; padding: 40px;">
+            <div style="width: 80px; height: 80px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-size: 2.5rem;">
+                <i class="fa fa-check"></i>
+            </div>
+            <h2 style="margin: 0; font-family: 'Oswald'; letter-spacing: 1px;">REGISTRATION RECEIVED!</h2>
+        </div>
+        
+        <div style="padding: 40px;">
+            <p style="color: #666; font-size: 1.1rem;">Thank you, <strong>{{ player.full_name }}</strong>. Your details are saved.</p>
+            
+            <div style="background: #f8f9fa; border: 2px dashed #00a6fb; padding: 25px; border-radius: 15px; margin: 25px 0;">
+                <span style="font-size: 0.75rem; font-weight: 800; color: #003554; text-transform: uppercase;">Your VPL ID</span>
+                <h1 style="margin: 5px 0 0; font-size: 3rem; color: #00a6fb; font-weight: 900;">{{ player.vpl_id }}</h1>
+            </div>
+
+            <p style="color: #888; font-size: 0.9rem; margin-bottom: 30px;">
+                <i class="fa fa-info-circle"></i> Our team will verify your payment screenshot shortly.
+            </p>
+
+            <div style="display: flex; gap: 15px; justify-content: center;">
+                <a href="{{ url_for('home') }}" style="background: #003554; color: white; padding: 15px 35px; border-radius: 10px; text-decoration: none; font-weight: bold;">HOME</a>
+                <button onclick="window.print()" style="background: #eee; color: #333; padding: 15px 35px; border-radius: 10px; border: none; font-weight: bold; cursor: pointer;">PRINT</button>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <div style="background: white; border-radius: 20px; box-shadow: 0 15px 50px rgba(0,0,0,0.1); overflow: hidden;">
+        
+        <div style="background: #003554; color: white; padding: 20px; text-align: center;">
+            <p style="margin: 0; font-size: 0.75rem; opacity: 0.8; text-transform: uppercase; letter-spacing: 2px;">VPL Season 2 Registration</p>
+        </div>
+
+        <div style="padding: 40px; text-align: center;">
+            <p style="margin: 0; color: #666; font-weight: 600;">Total Amount to Pay</p>
+            
+            {% set amount = 550 if player.sleeves == 'Full' else 500 %}
+            <div style="margin: 15px 0 35px;">
+                <h1 style="font-size: 5rem; font-weight: 900; color: #27ae60; margin: 0; line-height: 1;">₹{{ amount }}</h1>
+                <p style="color: #999; font-size: 0.85rem; margin-top: 10px;">Includes kit charges for {{ player.sleeves }} sleeves</p>
+            </div>
+
+            <p style="text-align: left; font-weight: 800; font-size: 0.85rem; color: #333; margin-bottom: 15px; text-transform: uppercase;">
+                1. Choose Payment Method
+            </p>
+
+            <div style="display: flex; gap: 15px; margin-bottom: 40px;">
+                {% for app, upi, img in [('Paytm', '9894982431@paytm', 'paytm.jpeg'), ('GPay', '9894982431@okaxis', 'gpay.jpeg'), ('PhonePe', '9894982431@ybl', 'phonepe.jpeg')] %}
+                <a href="upi://pay?pa={{ upi }}&pn=Sivasubramanian&am={{ amount }}&cu=INR" style="flex: 1; text-decoration: none; color: inherit;">
+                    <div style="border: 1px solid #eee; padding: 10px; border-radius: 12px; background: #fafafa; transition: 0.3s;" onmouseover="this.style.borderColor='#00a6fb'">
+                        <img src="{{ url_for('static', filename='images/' + img) }}" style="width: 100%; border-radius: 8px; margin-bottom: 8px;">
+                        <span style="font-size: 0.7rem; font-weight: 800; text-transform: uppercase;">{{ app }}</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+
+            <div style="background: #fff9e6; border: 1px solid #ffeeba; padding: 25px; border-radius: 15px; text-align: left;">
+                <p style="margin: 0 0 15px; font-weight: 800; font-size: 0.85rem; color: #856404; text-transform: uppercase;">
+                    2. Upload Payment Screenshot
+                </p>
+                <form action="{{ url_for('payment', player_id=player.id) }}" method="POST" enctype="multipart/form-data">
+                    <input type="file" name="screenshot" accept="image/*" required style="width: 100%; margin-bottom: 20px; background: white; padding: 10px; border-radius: 8px; border: 1px solid #ddd;">
+                    <button type="submit" style="width: 100%; background: #27ae60; color: white; border: none; padding: 18px; border-radius: 10px; font-weight: 800; font-size: 1.1rem; cursor: pointer; text-transform: uppercase; box-shadow: 0 10px 20px rgba(39, 174, 96, 0.2);">
+                        Complete My Registration
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<style>
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}

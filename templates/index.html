@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    /* HERO SECTION - Neutral Branding */
+    .hero-container {
+        position: relative;
+        height: 85vh;
+        min-height: 650px;
+        background: linear-gradient(rgba(0, 53, 84, 0.8), rgba(0, 20, 31, 0.9)), 
+                    url('https://images.unsplash.com/photo-1531415074968-036ba1b575da?q=80&w=2000');
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        margin-top: -40px; 
+        clip-path: polygon(0 0, 100% 0, 100% 90%, 0% 100%);
+    }
+
+    .hero-content { color: white; max-width: 950px; padding: 20px; animation: fadeInUp 1s ease-out; }
+    .hero-content h1 { font-family: 'Oswald', sans-serif; font-size: clamp(3.5rem, 12vw, 6rem); line-height: 0.9; text-transform: uppercase; margin: 0; letter-spacing: -2px; }
+    
+    .hero-tagline {
+        font-size: 1.2rem;
+        letter-spacing: 6px;
+        color: #00a6fb;
+        text-transform: uppercase;
+        font-weight: 800;
+        margin-bottom: 15px;
+        display: block;
+    }
+
+    .stats-row { display: flex; justify-content: center; gap: 20px; margin-top: -100px; position: relative; z-index: 10; padding: 0 20px; }
+    .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 25px 40px; border-radius: 20px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.15); border-bottom: 5px solid #00a6fb; min-width: 220px; }
+    .glass-card h2 { font-family: 'Oswald', sans-serif; font-size: 3rem; color: #003554; margin: 0; }
+    .glass-card p { font-size: 0.75rem; font-weight: 900; color: #777; text-transform: uppercase; letter-spacing: 2px; }
+
+    .vpl-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; max-width: 1200px; margin: 100px auto; padding: 0 20px; }
+    .feature-box { text-align: center; padding: 40px; background: #f8fbff; border-radius: 25px; transition: 0.3s; }
+    .feature-box:hover { background: #003554; color: white; transform: translateY(-10px); }
+    .feature-box i { font-size: 3.5rem; color: #00a6fb; margin-bottom: 20px; }
+    .feature-box h3 { font-family: 'Oswald'; font-size: 1.8rem; margin-bottom: 15px; }
+
+    .btn-main { padding: 20px 45px; border-radius: 50px; font-weight: 900; text-transform: uppercase; text-decoration: none; font-size: 1.1rem; transition: 0.3s; display: inline-block; }
+    .btn-reg { background: #00a6fb; color: white; box-shadow: 0 10px 30px rgba(0, 166, 251, 0.4); }
+    .btn-status { background: white; color: #003554; }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<section class="hero-container">
+    <div class="hero-content">
+        <span class="hero-tagline">Season 2 Official Tournament Portal</span>
+        <h1>VALLALAR<br><span style="color:#00a6fb;">PREMIER LEAGUE</span></h1>
+        <p style="font-size: 1.4rem; opacity: 0.9; margin-top: 15px; font-weight: 300;">2026 Edition | Battle for Glory</p>
+        
+        <div style="display: flex; gap: 20px; justify-content: center; margin-top: 40px; flex-wrap: wrap;">
+            {% if remaining > 0 %}
+                <a href="{{ url_for('register') }}" class="btn-main btn-reg">Apply for Auction</a>
+            {% else %}
+                <a href="#" class="btn-main" style="background: #444; color: #aaa; cursor: not-allowed;">Registration Full</a>
+            {% endif %}
+            <a href="{{ url_for('check_status') }}" class="btn-main btn-status">Check Status</a>
+        </div>
+    </div>
+</section>
+
+<div class="stats-row">
+    <div class="glass-card">
+        <h2>{{ remaining if remaining > 0 else 0 }}</h2>
+        <p>Slots Remaining</p>
+    </div>
+    <div class="glass-card">
+        <h2>10</h2>
+        <p>Tournament Teams</p>
+    </div>
+    <div class="glass-card">
+        <h2>{{ total_slots }}</h2>
+        <p>Total Capacity</p>
+    </div>
+</div>
+
+<section class="vpl-features">
+    <div class="feature-box">
+        <i class="fa-solid fa-id-card"></i>
+        <h3>AUCTION CARDS</h3>
+        <p>Professional digital auction cards for every registered player.</p>
+    </div>
+    <div class="feature-box">
+        <i class="fa-solid fa-shirt"></i>
+        <h3>PREMIUM KITS</h3>
+        <p>Customized tournament jerseys for all selected players.</p>
+    </div>
+    <div class="feature-box">
+        <i class="fa-solid fa-tower-broadcast"></i>
+        <h3>LIVE AUCTION COVERAGE</h3>
+        <p>Real-time updates and live broadcast of the Season 2 player auction.</p>
+    </div>
+</section>
+
+<footer style="background: #001d2e; color: #fff; padding: 60px 20px; text-align: center;">
+    <h2 style="font-family:'Oswald'; font-size: 2.5rem; margin-bottom: 15px;">READY TO PLAY?</h2>
+    <p style="opacity: 0.7; max-width: 600px; margin: 0 auto 30px;">
+        Register now to join the talent pool for the upcoming season. 
+        Selected players will be drafted via the official auction process.
+    </p>
+    
+    <div style="margin-top: 30px; font-size: 0.8rem; opacity: 0.4; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+        &copy; 2026 Vallalar Premier League. All Rights Reserved.
+    </div>
+</footer>
+{% endblock %}

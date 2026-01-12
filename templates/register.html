@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    /* Registration Page Specific Styles */
+    .reg-container {
+        max-width: 900px;
+        margin: 40px auto;
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    .reg-header {
+        background: var(--navy-light);
+        color: white;
+        padding: 30px;
+        text-align: center;
+        border-bottom: 5px solid var(--vpl-blue);
+    }
+
+    .reg-form {
+        padding: 40px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-group.full-width {
+        grid-column: span 2;
+    }
+
+    .reg-form label {
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: #334155;
+        font-size: 0.9rem;
+    }
+
+    .reg-form label i {
+        color: var(--vpl-blue);
+        margin-right: 8px;
+        width: 15px;
+    }
+
+    .reg-form input, .reg-form select {
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border-color 0.3s;
+    }
+
+    .reg-form input:focus {
+        border-color: var(--vpl-blue);
+        outline: none;
+    }
+
+    .section-title {
+        grid-column: span 2;
+        color: var(--vpl-blue);
+        border-bottom: 2px solid #f1f5f9;
+        padding-bottom: 10px;
+        margin: 25px 0 10px;
+        font-family: 'Oswald';
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .kit-box {
+        grid-column: span 2;
+        background: #f8fbff;
+        padding: 20px;
+        border-radius: 12px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+    }
+
+    .btn-submit {
+        grid-column: span 2;
+        background: var(--vpl-blue);
+        color: white;
+        border: none;
+        padding: 20px;
+        border-radius: 50px;
+        font-size: 1.2rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: 0.3s;
+        margin-top: 20px;
+        box-shadow: 0 10px 20px rgba(0, 166, 251, 0.3);
+    }
+
+    .btn-submit:hover {
+        background: var(--navy-light);
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 768px) {
+        .reg-form { grid-template-columns: 1fr; }
+        .form-group.full-width { grid-column: span 1; }
+        .kit-box { grid-template-columns: 1fr 1fr; }
+        .section-title { grid-column: span 1; }
+    }
+</style>
+
+<div class="reg-container">
+    <div class="reg-header">
+        <h1 style="font-family: 'Oswald'; margin: 0; text-transform: uppercase; font-size: 2.2rem;">Player Registration</h1>
+        <p style="margin: 5px 0 0; opacity: 0.8; letter-spacing: 1px;">Season 2 | Live Auction Coverage</p>
+    </div>
+
+    <form action="{{ url_for('register') }}" method="POST" enctype="multipart/form-data" class="reg-form">
+        
+        <h3 class="section-title">1. Personal Details</h3>
+        
+        <div class="form-group">
+            <label><i class="fa fa-user"></i> Full Name *</label>
+            <input type="text" name="full_name" placeholder="Enter Full Name" required>
+        </div>
+
+        <div class="form-group">
+            <label><i class="fa fa-calendar"></i> Age *</label>
+            <input type="number" name="age" placeholder="Min 16+" required>
+        </div>
+
+        <div class="form-group">
+            <label><i class="fa fa-phone"></i> Primary Phone Number *</label>
+            <input type="tel" id="primary_phone" name="phone" pattern="[0-9]{10}" placeholder="9894982431" required oninput="syncCricNumber()">
+        </div>
+
+        <div class="form-group">
+            <label><i class="fa fa-medal"></i> Level of Cricket *</label>
+            <select name="level" required>
+                <option value="" disabled selected>Select Level</option>
+                <option value="Club Level">Club Level</option>
+                <option value="District/State Level">District/State Level</option>
+            </select>
+        </div>
+
+        <h3 class="section-title">2. CricHeroes Profile</h3>
+
+        <div class="form-group">
+            <label><i class="fa fa-question-circle"></i> Same as Primary Number?</label>
+            <div style="padding:10px 0;">
+                <input type="radio" name="ch_reg" value="Yes" id="ch_yes" onclick="toggleCricNumber()" style="width:auto;"> Yes
+                <input type="radio" name="ch_reg" value="No" id="ch_no" onclick="toggleCricNumber()" style="width:auto; margin-left:20px;" checked> No
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label><i class="fa fa-mobile-screen"></i> CricHeroes Number *</label>
+            <input type="tel" name="ch_mobile" id="ch_mobile_field" pattern="[0-9]{10}" placeholder="Registered mobile" required>
+        </div>
+
+        <div class="form-group full-width">
+            <label><i class="fa fa-id-badge"></i> Name on CricHeroes *</label>
+            <input type="text" name="ch_name" placeholder="Exact profile name on app" required>
+        </div>
+
+        <h3 class="section-title">3. Cricketing Details & Kit</h3>
+
+        <div class="form-group">
+            <label><i class="fa fa-users"></i> Current Regular Team *</label>
+            <input type="text" name="current_team" required>
+        </div>
+
+        <div class="form-group">
+            <label><i class="fa fa-history"></i> Previous Year VPL Team</label>
+            <input type="text" name="prev_team" placeholder="If applicable">
+        </div>
+
+        <div class="form-group">
+            <label><i class="fa fa-trophy"></i> Player Role *</label>
+            <select name="role" required>
+                <option value="" disabled selected>Select Role</option>
+                <option>Batsman</option>
+                <option>Bowler</option>
+                <option>All-Rounder</option>
+                <option>Wicket-Keeper</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label><i class="fa fa-baseball-bat-ball"></i> Playing Style</label>
+            <input type="text" name="style" placeholder="e.g. RHB / Fast Bowler">
+        </div>
+
+        <div class="form-group full-width">
+            <label><i class="fa fa-camera"></i> Profile Photo (For Live Auction Card) *</label>
+            <input type="file" name="photo" required accept="image/*">
+            <small style="margin-top:5px; color:#64748b;">Clear face photo required for auction broadcast.</small>
+        </div>
+
+        <div class="kit-box">
+            <div style="grid-column: span 4; font-weight: 800; font-size: 0.7rem; color: #003554; text-transform: uppercase;">Jersey Customization</div>
+            <div class="form-group">
+                <label style="font-size:0.75rem;">Name</label>
+                <input type="text" name="shirt_name" required style="padding:8px;">
+            </div>
+            <div class="form-group">
+                <label style="font-size:0.75rem;">No.</label>
+                <input type="number" name="shirt_number" required style="padding:8px;">
+            </div>
+            <div class="form-group">
+                <label style="font-size:0.75rem;">Size</label>
+                <select name="shirt_size" style="padding:8px;">
+                    <option>S-36</option><option>M-38</option><option>L-40</option><option>XL-42</option><option>XXL-44</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label style="font-size:0.75rem;">Sleeves</label>
+                <div style="font-size: 0.7rem; margin-top: 5px;">
+                    <input type="radio" name="sleeves" value="Half" checked> Half
+                    <input type="radio" name="sleeves" value="Full">Full <span style="color: #27ae60; font-weight: bold;">(+₹50)
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group full-width" style="flex-direction: row; align-items: flex-start; gap: 10px; margin-top: 20px;">
+            <input type="checkbox" required style="width: 20px; height: 20px;">
+            <label style="font-weight: normal; font-size: 0.85rem;">I pledge to uphold the spirit of the game and abide by the VPL Committee's code of conduct. *</label>
+        </div>
+
+        <button type="submit" class="btn-submit">Proceed to Payment <i class="fa fa-arrow-right" style="margin-left:10px;"></i></button>
+    </form>
+</div>
+
+
+
+<script>
+    function toggleCricNumber() {
+        var yesRadio = document.getElementById("ch_yes");
+        var primaryPhone = document.getElementById("primary_phone");
+        var mobileField = document.getElementById("ch_mobile_field");
+        
+        if (yesRadio.checked) {
+            mobileField.value = primaryPhone.value;
+            mobileField.readOnly = true;
+            mobileField.style.background = "#f1f5f9";
+        } else {
+            mobileField.value = "";
+            mobileField.readOnly = false;
+            mobileField.style.background = "#ffffff";
+        }
+    }
+
+    function syncCricNumber() {
+        var yesRadio = document.getElementById("ch_yes");
+        var primaryPhone = document.getElementById("primary_phone");
+        var mobileField = document.getElementById("ch_mobile_field");
+        
+        if (yesRadio.checked) {
+            mobileField.value = primaryPhone.value;
+        }
+    }
+</script>
+{% endblock %}

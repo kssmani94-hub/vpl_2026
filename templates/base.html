@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VPL 2026 | Vallalar Premier League</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Segoe+UI:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --vpl-blue: #00a6fb;
+            --navy-dark: #001d2e;
+            --navy-light: #003554;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            /* Updated to match the new 80px height */
+            padding-top: 80px; 
+            background: #f4f7f6;
+        }
+
+        /* --- COMPACT NAVIGATION BAR --- */
+        nav {
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-light) 100%);
+            height: 80px; /* Reduced from 140px to 80px */
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border-bottom: 3px solid var(--vpl-blue);
+            box-sizing: border-box;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            gap: 15px;
+        }
+
+        .nav-logo {
+            height: 100px; /* Compact but clear */
+            width: auto;
+            filter: drop-shadow(0 0 8px rgba(0, 166, 251, 0.6));
+            transition: 0.3s;
+        }
+
+        .brand-title-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .main-title {
+            font-family: 'Oswald', sans-serif;
+            color: #ffffff;
+            font-size: 1.4rem; /* Balanced size */
+            font-weight: 700;
+            text-transform: uppercase;
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+        }
+
+        .year-title {
+            font-family: 'Oswald', sans-serif;
+            color: var(--vpl-blue);
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links a {
+            color: rgba(255,255,255,0.9);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            padding: 8px 12px;
+            transition: 0.3s;
+            border-radius: 6px;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        .btn-login {
+            background: var(--vpl-blue) !important;
+            color: white !important;
+            padding: 8px 18px !important;
+        }
+
+        /* Mobile View */
+        @media (max-width: 768px) {
+            nav { height: 70px; padding: 0 15px; }
+            .nav-logo { height: 45px; }
+            .main-title { font-size: 1rem; }
+            .year-title { font-size: 1rem; }
+            .nav-links { display: none; } /* Hide links on mobile for space */
+        }
+		
+		/* --- MARQUEE STYLES --- */
+		.marquee-container {
+			background: #001d2e; /* Dark Navy to look official */
+			color: #ffffff;
+			height: 35px;
+			display: flex;
+			align-items: center;
+			overflow: hidden;
+			position: fixed;
+			top: 80px; /* Sits exactly below your 80px navbar */
+			width: 100%;
+			z-index: 999;
+			font-weight: 700;
+			font-size: 0.85rem;
+			border-top: 1px solid #00a6fb;
+			box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+		}
+
+		.marquee-text {
+			white-space: nowrap;
+			display: inline-block;
+			padding-left: 100%;
+			animation: scroll-text 30s linear infinite; /* Slower for legal reading */
+		}
+
+		@keyframes scroll-text {
+			0%   { transform: translate(0, 0); }
+			100% { transform: translate(-100%, 0); }
+		}
+
+		/* UPDATE THIS IN YOUR CSS */
+		body {
+			padding-top: 115px; /* 80px (Nav) + 35px (Marquee) = 115px total */
+		}
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="{{ url_for('home') }}" class="nav-brand">
+            <img src="{{ url_for('static', filename='images/image_3.png') }}" alt="VPL Logo" class="nav-logo">
+            <div class="brand-title-box">
+                <span class="main-title">Vallalar Premier League</span>
+                <span class="year-title">2026</span>
+            </div>
+        </a>
+
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('register') }}">Register</a>
+            <a href="{{ url_for('check_status') }}">Status</a>
+            
+            {% if session.get('admin_logged_in') %}
+                <a href="{{ url_for('players') }}" style="color: var(--vpl-blue);">Admin</a>
+                <a href="{{ url_for('logout') }}" style="background: #ef4444; color: white;">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="btn-login">Login</a>
+            {% endif %}
+        </div>
+</nav>
+
+<div class="marquee-container">
+    <div class="marquee-text">
+        NOTICE: THIS IS A MOCK AUCTION ORGANIZED SOLELY TO COLLABORATE WITH CRICKET PLAYERS AND DEVELOP THE GAME OF CRICKET. &nbsp;&nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;&nbsp; 
+        NOTICE: THIS IS A MOCK AUCTION ORGANIZED SOLELY TO COLLABORATE WITH CRICKET PLAYERS AND DEVELOP THE GAME OF CRICKET. &nbsp;&nbsp;&nbsp;&nbsp; | &nbsp;&nbsp;&nbsp;&nbsp;
+        NOTICE: THIS IS A MOCK AUCTION ORGANIZED SOLELY TO COLLABORATE WITH CRICKET PLAYERS AND DEVELOP THE GAME OF CRICKET.
+    </div>
+</div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div style="padding: 15px; margin: 10px auto; max-width: 800px; border-radius: 8px; text-align: center; background: {% if category == 'success' %}#d4edda{% else %}#f8d7da{% endif %}; color: {% if category == 'success' %}#155724{% else %}#721c24{% endif %};">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+</body>
+</html>
